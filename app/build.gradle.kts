@@ -14,10 +14,13 @@ android {
     applicationId = "com.aistudio.sportsstream.hylks"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = 2
+    versionName = "1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Vector drawables: better APK size, no PNG bloat on legacy densities.
+    vectorDrawables { useSupportLibrary = true }
   }
 
   signingConfigs {
@@ -38,24 +41,48 @@ android {
 
   buildTypes {
     release {
-      isCrunchPngs = false
-      isMinifyEnabled = false
+      isCrunchPngs = true
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      isMinifyEnabled = false
+      isShrinkResources = false
+      applicationIdSuffix = ".debug"
+      versionNameSuffix = "-debug"
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    isCoreLibraryDesugaringEnabled = false
   }
   buildFeatures {
     compose = true
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+
+  // Trim packaging cost: drop duplicate META-INF files coming in from
+  // OkHttp / Kotlin coroutines / Moshi etc. Reduces APK size noticeably.
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/AL2.0",
+        "META-INF/LGPL2.1",
+        "META-INF/*.kotlin_module",
+        "META-INF/DEPENDENCIES",
+        "META-INF/LICENSE*",
+        "META-INF/NOTICE*",
+        "META-INF/proguard/**",
+        "kotlin/**.kotlin_builtins",
+        "kotlin-tooling-metadata.json"
+      )
+    }
+  }
 }
 
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
@@ -87,13 +114,22 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.lifecycle.process)
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
   implementation(libs.coil.compose)
+
+  // Media3 / ExoPlayer — full HLS / DASH / SmoothStreaming + OkHttp data source.
+  implementation(libs.androidx.media3.common)
   implementation(libs.androidx.media3.exoplayer)
   implementation(libs.androidx.media3.ui)
   implementation(libs.androidx.media3.exoplayer.hls)
+  implementation(libs.androidx.media3.exoplayer.dash)
+  implementation(libs.androidx.media3.exoplayer.smoothstreaming)
+  implementation(libs.androidx.media3.datasource.okhttp)
+  implementation(libs.androidx.media3.session)
+
   implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)
   implementation(libs.kotlinx.coroutines.android)

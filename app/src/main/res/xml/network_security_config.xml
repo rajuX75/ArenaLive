@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security baseline for ArenaLive.
+
+  Defaults to HTTPS-only. Many public IPTV streams are still served over plain
+  HTTP, so we whitelist cleartext only for well-known IPTV CDN/host suffixes.
+  This is far safer than the legacy "android:usesCleartextTraffic=true" flag,
+  which permits cleartext for ALL hosts.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Cleartext allow-list for known public IPTV/streaming hosts. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- iptv-org public mirrors and CDNs that occasionally redirect to HTTP. -->
+        <domain includeSubdomains="true">iptv-org.github.io</domain>
+        <domain includeSubdomains="true">raw.githubusercontent.com</domain>
+        <!-- Generic IPTV provider tails commonly used by free public lists. -->
+        <domain includeSubdomains="true">akamaized.net</domain>
+        <domain includeSubdomains="true">cloudfront.net</domain>
+        <domain includeSubdomains="true">amazonaws.com</domain>
+        <domain includeSubdomains="true">fastly.net</domain>
+        <domain includeSubdomains="true">akamaihd.net</domain>
+        <domain includeSubdomains="true">cdn-apple.com</domain>
+        <!-- Long-standing reference test streams. -->
+        <domain includeSubdomains="true">unified-streaming.com</domain>
+        <domain includeSubdomains="true">longtailvideo.com</domain>
+        <domain includeSubdomains="true">mux.dev</domain>
+        <domain includeSubdomains="true">bitdash-a.akamaihd.net</domain>
+    </domain-config>
+</network-security-config>
