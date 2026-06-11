@@ -6,14 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class SportsViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getDatabase(application)
     private val dao = db.sportsDao
@@ -26,14 +23,9 @@ class SportsViewModel(application: Application) : AndroidViewModel(application) 
     val standings = MutableStateFlow<List<Standing>>(SportDataProvider.standings)
     val recentAlerts = MutableStateFlow<List<String>>(emptyList())
 
-    // IPTV channels state — starts with the curated catalog and is extended
-    // at runtime with the live iptv-org public playlist.
+    // IPTV channels state
     val iptvChannels = MutableStateFlow<List<IptvChannel>>(SportDataProvider.channels)
-    val isLoadingExtraChannels = MutableStateFlow(false)
     val channelSearchQuery = MutableStateFlow("")
-
-    // Picture-in-Picture state surfaced to the Activity host.
-    val isPipMode = MutableStateFlow(false)
 
     val filteredChannels: StateFlow<List<IptvChannel>> = channelSearchQuery
         .combine(iptvChannels) { query, list ->
@@ -105,23 +97,7 @@ class SportsViewModel(application: Application) : AndroidViewModel(application) 
                 dao.insertChatMessage(it)
             }
         }
-
-        // Fetch the live iptv-org "sports" + "news" categories on a background
-        // dispatcher and append the results to the channel list. Failures are
-        // silent — the curated set keeps working offline.
-        viewModelScope.launch(Dispatchers.IO) {
-            isLoadingExtraChannels.value = true
-            val extra = listOf("sports", "news")
-                .flatMap { runCatching { IptvRepository.fetchExtraCategory(it, limit = 18) }.getOrDefault(emptyList()) }
-                .distinctBy { it.streamUrl }
-            if (extra.isNotEmpty()) {
-                iptvChannels.value = iptvChannels.value + extra
-            }
-            isLoadingExtraChannels.value = false
-        }
     }
-
-    fun setPipMode(enabled: Boolean) { isPipMode.value = enabled }
 
     private suspend fun simulateLiveUpdate() {
         val currentLives = liveMatches.value.map { it.copy() }

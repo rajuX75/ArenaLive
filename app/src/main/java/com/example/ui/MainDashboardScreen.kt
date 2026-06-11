@@ -1179,7 +1179,7 @@ fun MainDashboardScreen(
                                 }
                                 
                                 Spacer(modifier = Modifier.height(4.dp))
-                                HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+                                Divider(color = Color.White.copy(alpha = 0.1f))
                                 Spacer(modifier = Modifier.height(4.dp))
 
                                 // Chat scroll
